@@ -47,7 +47,7 @@ export default function ClientActions({
             description="Are you sure you want to delete this client?"
             onConfirm={handleDelete}
          >
-            <Button size="small" variant="outlined" color="danger">
+            <Button size="small" variant="outlined" danger>
                Delete
             </Button>
          </Popconfirm>

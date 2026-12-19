@@ -1,14 +1,42 @@
 'use client';
 
 import { PropsWithChildren, useState } from 'react';
-import { Layout, Menu, Typography, Button, Tooltip } from 'antd';
-import { MenuFoldOutlined, MenuUnfoldOutlined } from '@ant-design/icons';
+import {
+   Layout,
+   Menu,
+   Typography,
+   Button,
+   Tooltip,
+   Space,
+   Flex,
+   message,
+   Avatar,
+} from 'antd';
+import {
+   KeyOutlined,
+   LogoutOutlined,
+   MenuFoldOutlined,
+   MenuUnfoldOutlined,
+   UserOutlined,
+} from '@ant-design/icons';
 import { usePathname, useRouter } from 'next/navigation';
+import useSWR from 'swr';
+import { swrFetch } from '@/lib/swr-client';
+import { Header } from 'antd/es/layout/layout';
 
 type AppShellProps = PropsWithChildren;
 
 const { Content, Sider } = Layout;
 const { Title, Text } = Typography;
+
+type MeResponse = {
+   data: {
+      user: { id: number; email: string; full_name: string };
+      active_role: { id: number; code: string };
+      roles: { id: number; code: string; label: string }[];
+      permissions: string[];
+   };
+};
 
 const items = [
    { key: '/dashboard', icon: <span>D</span>, label: 'Dashboard' },
@@ -21,12 +49,44 @@ const items = [
       children: [{ key: '/invoices', label: 'Invoice List' }],
    },
    { key: '/rate-sets', icon: <span>R</span>, label: 'Rate Sets' },
+   { key: '/users', icon: <span>U</span>, label: 'Users' },
+   { key: '/roles', icon: <span>R</span>, label: 'Roles' },
+   { key: '/audit-logs', icon: <span>Al</span>, label: 'Audit Logs' },
+   //  {
+   //     key: 'settings',
+   //     icon: <span>S</span>,
+   //     label: 'Settings',
+   //     children: [
+   //        { key: '/users', label: 'Users' },
+   //        { key: '/roles', label: 'Roles' },
+   //        { key: '/permissions', label: 'Permissions' },
+   //     ],
+   //  },
 ];
 
 export default function AppShell({ children }: AppShellProps) {
    const [collapsed, setCollapsed] = useState(false);
    const router = useRouter();
    const pathname = usePathname();
+   const isPublic = pathname === '/login';
+
+   const { data, error, isLoading, mutate } = useSWR<MeResponse>(
+      isPublic ? null : '/api/auth/me',
+      swrFetch,
+   );
+
+   async function logout() {
+      try {
+         await fetch('/api/auth/logout', { method: 'POST' });
+         await mutate(undefined, { revalidate: false });
+         router.replace('/login');
+         router.refresh();
+      } catch {
+         message.error('Unable to sign out.');
+      }
+   }
+
+   if (isPublic) return <>{children}</>;
 
    return (
       <Layout className="h-screen">
@@ -43,9 +103,25 @@ export default function AppShell({ children }: AppShellProps) {
                }
             >
                {!collapsed && (
-                  <Title level={4} style={{ margin: 0 }}>
-                     My NDIS Portal
-                  </Title>
+                  <Flex
+                     justify="space-between"
+                     align="center"
+                     className="w-full"
+                  >
+                     <Space orientation="vertical" size={2}>
+                        <Title level={4} style={{ margin: 0 }}>
+                           My NDIS Portal
+                        </Title>
+                        <p className="text-md text-gray-400">
+                           {data?.data.user.full_name}
+                        </p>
+                     </Space>
+                     <Button
+                        icon={<LogoutOutlined />}
+                        type="text"
+                        onClick={logout}
+                     />
+                  </Flex>
                )}
                <div
                   className={`flex items-center ${collapsed ? 'flex-col w-full gap-2' : 'gap-1'}`}

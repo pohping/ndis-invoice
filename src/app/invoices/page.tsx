@@ -10,6 +10,8 @@ import { ApiSuccess, swrFetch, swrMutation } from '@/lib/swr-client';
 import { useEffect, useState } from 'react';
 import { Pagination, Invoice, InvoiceItem } from '@/types';
 import InvoiceActions from './_components/invoiceActions';
+import { UploadOutlined } from '@ant-design/icons';
+import { InvoiceUploadModal } from './_components/invoiceUploadModal';
 
 export default function InvoicesPage() {
    const { trigger: saveInvoice, isMutating: isSaving } = useSWRMutation(
@@ -25,6 +27,7 @@ export default function InvoicesPage() {
       `/api/invoices?page=${page}`,
       swrFetch,
    );
+   const [uploadOpen, setUploadOpen] = useState(false);
    const [editing, setEditing] = useState<Invoice | null>(null);
    const { data: invoice } = useSWR<
       ApiSuccess<Invoice & { items: InvoiceItem[] }>
@@ -135,6 +138,12 @@ export default function InvoicesPage() {
       <PageLayout title="Invoices" description="Manage invoices.">
          <Flex gap="small">
             <Button onClick={refetchInvoices}>Refresh</Button>
+            <Button
+               icon={<UploadOutlined />}
+               onClick={() => setUploadOpen(true)}
+            >
+               Upload Invoices
+            </Button>
             <Button type="primary" onClick={openCreate}>
                Add Invoice
             </Button>
@@ -179,6 +188,11 @@ export default function InvoicesPage() {
          >
             <InvoiceForm form={form} />
          </Drawer>
+         <InvoiceUploadModal
+            open={uploadOpen}
+            onCancel={() => setUploadOpen(false)}
+            onCreated={() => {}}
+         />
       </PageLayout>
    );
 }

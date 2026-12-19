@@ -27,6 +27,21 @@ const MODULES: Module[] = [
       title: 'Invoices',
       content: 'Manage invoices.',
    },
+   {
+      key: '/users',
+      title: 'Users',
+      content: 'Manage users and their roles.',
+   },
+   {
+      key: '/roles',
+      title: 'Roles',
+      content: 'Manage roles and permissions.',
+   },
+   {
+      key: '/audit-logs',
+      title: 'Audit Logs',
+      content: 'View audit logs for all backend actions.',
+   },
 ];
 
 export default function DashboardPage() {
