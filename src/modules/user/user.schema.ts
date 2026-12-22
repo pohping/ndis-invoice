@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 const fullName = z.string().trim().min(1, 'Full name is required.').max(160);
-const password = z.string().min(12, 'Password must be at least 12 characters.');
+const password = z.string().min(8, 'Password must be at least 8 characters.');
 
 export const createUserSchema = z.object({
    email: z

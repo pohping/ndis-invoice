@@ -248,7 +248,7 @@ export default function UsersPage() {
                      label="Initial password"
                      rules={[
                         { required: true },
-                        { min: 12, message: 'Use at least 12 characters.' },
+                        { min: 8, message: 'Use at least 8 characters.' },
                      ]}
                   >
                      <Input.Password autoComplete="new-password" />

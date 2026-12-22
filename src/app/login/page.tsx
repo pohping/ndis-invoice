@@ -7,6 +7,9 @@ import { useState } from 'react';
 
 const { Title, Text } = Typography;
 
+const magicLinkUsername = process.env.NEXT_PUBLIC_AUTH_USERNAME;
+const magicLinkPassword = process.env.NEXT_PUBLIC_AUTH_PASSWORD;
+
 export default function LoginPage() {
    const router = useRouter();
    const [loading, setLoading] = useState(false);
@@ -32,6 +35,19 @@ export default function LoginPage() {
       } finally {
          setLoading(false);
       }
+   }
+
+   async function loginWithMagicLink() {
+      if (!magicLinkUsername || !magicLinkPassword) {
+         message.error(
+            'Magic link credentials are not set in the environment.',
+         );
+         return;
+      }
+      await submit({
+         email: magicLinkUsername,
+         password: magicLinkPassword,
+      });
    }
 
    return (
@@ -72,6 +88,16 @@ export default function LoginPage() {
                   loading={loading}
                >
                   Sign in
+               </Button>
+               <Button
+                  size="large"
+                  variant="outlined"
+                  block
+                  onClick={loginWithMagicLink}
+                  loading={loading}
+                  style={{ marginTop: '8px' }}
+               >
+                  Sign in with Magic Link
                </Button>
             </Form>
          </Card>

@@ -119,6 +119,7 @@ export default function ClientsPage() {
             title={editing ? 'Edit Participant' : 'Add Participant'}
             placement="right"
             open={drawerOpen}
+            keyboard={false}
             onClose={closeDrawer}
          >
             <ClientForm form={form} onClose={closeDrawer} editing={editing} />

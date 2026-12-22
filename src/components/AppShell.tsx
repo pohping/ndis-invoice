@@ -1,28 +1,24 @@
 'use client';
 
-import { PropsWithChildren, useState } from 'react';
+import { PropsWithChildren, useEffect, useState } from 'react';
 import {
    Layout,
    Menu,
    Typography,
    Button,
-   Tooltip,
    Space,
    Flex,
    message,
-   Avatar,
+   Spin,
 } from 'antd';
 import {
-   KeyOutlined,
    LogoutOutlined,
    MenuFoldOutlined,
    MenuUnfoldOutlined,
-   UserOutlined,
 } from '@ant-design/icons';
 import { usePathname, useRouter } from 'next/navigation';
 import useSWR from 'swr';
 import { swrFetch } from '@/lib/swr-client';
-import { Header } from 'antd/es/layout/layout';
 
 type AppShellProps = PropsWithChildren;
 
@@ -75,6 +71,11 @@ export default function AppShell({ children }: AppShellProps) {
       swrFetch,
    );
 
+   useEffect(() => {
+      if (!isPublic && !isLoading && (error || !data?.data?.user))
+         router.replace('/login');
+   }, [data, error, isLoading, isPublic, router]);
+
    async function logout() {
       try {
          await fetch('/api/auth/logout', { method: 'POST' });
@@ -87,6 +88,14 @@ export default function AppShell({ children }: AppShellProps) {
    }
 
    if (isPublic) return <>{children}</>;
+
+   if (isLoading || !data?.data?.user) {
+      return (
+         <div className="flex h-screen items-center justify-center">
+            <Spin size="large" />
+         </div>
+      );
+   }
 
    return (
       <Layout className="h-screen">
