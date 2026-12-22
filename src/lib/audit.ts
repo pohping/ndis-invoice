@@ -63,3 +63,17 @@ export async function writeAuditLog(input: {
       console.error('[audit] Failed to persist audit log', error);
    }
 }
+
+export function createDiff(
+   before: Record<string, unknown>,
+   after: Record<string, unknown>,
+) {
+   const diff: Record<string, { before: unknown; after: unknown }> = {};
+   for (const key of Object.keys(after)) {
+      if (SECRET_KEY.test(key)) continue;
+      if (JSON.stringify(before[key]) !== JSON.stringify(after[key])) {
+         diff[key] = { before: before[key] ?? null, after: after[key] ?? null };
+      }
+   }
+   return diff;
+}

@@ -6,6 +6,7 @@ import { db } from '@/lib/db';
 import { UnauthorizedError, ValidationError } from '@/lib/errors';
 import { hashSessionToken } from '@/lib/session';
 import { randomBytes } from 'crypto';
+import { writeAuditLog } from '@/lib/audit';
 
 const SESSION_DAYS = 7;
 
@@ -67,7 +68,19 @@ export async function login(payload: unknown, request: NextRequest) {
       .returning('id')
       .executeTakeFirstOrThrow();
 
-   // TODO: writeAuditLog
+   writeAuditLog({
+      actor: {
+         session_id: session.id,
+         user_id: user.id,
+         active_role_id: role.id,
+         active_role_code: role.code,
+         email: user.email,
+         full_name: user.full_name,
+      },
+      action: 'LOGIN',
+      entity: 'auth_session',
+      entityId: session.id,
+   });
 
    return {
       token: rawToken,

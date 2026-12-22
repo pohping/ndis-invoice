@@ -114,6 +114,7 @@ export default function RateSetsPage() {
             open={drawerOpen}
             onClose={() => setDrawerOpen(false)}
             destroyOnHidden
+            keyboard={false}
          >
             <RateSetsForm onClose={closeDrawer} form={form} editing={editing} />
          </Drawer>

@@ -1,3 +1,4 @@
+import { writeAuditLog } from '@/lib/audit';
 import { db } from '@/lib/db';
 import { NotFoundError, ValidationError } from '@/lib/errors';
 import { AuthContext } from '@/lib/session';
@@ -62,12 +63,13 @@ export async function deactivateRole(id: number, actor: AuthContext) {
       .set({ deactivated_at: new Date() })
       .where('id', '=', id)
       .execute();
-   //  await writeAuditLog({
-   //     actor,
-   //     action: 'DELETE',
-   //     permissionCode: 'user_roles.delete',
-   //     entity: 'rbac_role',
-   //     entityId: id,
-   //     payload: role,
-   //  });
+
+   await writeAuditLog({
+      actor,
+      action: 'DELETE',
+      permissionCode: 'user_roles.delete',
+      entity: 'rbac_role',
+      entityId: id,
+      payload: role,
+   });
 }

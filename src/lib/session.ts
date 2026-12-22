@@ -12,7 +12,7 @@ export type AuthContext = {
    active_role_code: string;
    email: string;
    full_name: string;
-   role_ids: number[];
+   //  role_ids: number[];
 };
 
 export function hashSessionToken(token: string) {
@@ -62,16 +62,7 @@ export async function getAuthContext(): Promise<AuthContext | null> {
 
    if (!row) return null;
 
-   const assignedRoles = await db
-      .selectFrom('rbac_user_role as ur')
-      .innerJoin('rbac_role as r', 'r.id', 'ur.role_id')
-      .select('r.id')
-      .where('ur.user_id', '=', row.user_id)
-      .where('r.deactivated_at', 'is', null)
-      .orderBy('r.id')
-      .execute();
-
-   return { ...row, role_ids: assignedRoles.map((role) => role.id) };
+   return row;
 }
 
 export async function requireAuth() {

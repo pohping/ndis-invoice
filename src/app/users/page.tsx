@@ -76,6 +76,7 @@ export default function UsersPage() {
       form.resetFields();
       setOpen(true);
    }
+
    function startEdit(row: UserRow) {
       setEditing(row);
       form.setFieldsValue({
@@ -200,6 +201,7 @@ export default function UsersPage() {
          />
          <Drawer
             title={editing ? 'View / Edit user' : 'Create user'}
+            keyboard={false}
             open={open}
             onClose={() => setOpen(false)}
             // onOk={() => form.submit()}

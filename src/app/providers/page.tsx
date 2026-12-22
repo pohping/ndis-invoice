@@ -104,6 +104,7 @@ export default function ProvidersPage() {
             placement="right"
             open={drawerOpen}
             onClose={closeDrawer}
+            keyboard={false}
          >
             <ProviderForm form={form} onClose={closeDrawer} editing={editing} />
          </Drawer>

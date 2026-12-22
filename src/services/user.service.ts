@@ -1,3 +1,4 @@
+import { createDiff, writeAuditLog } from '@/lib/audit';
 import { db } from '@/lib/db';
 import { NotFoundError, ValidationError } from '@/lib/errors';
 import { AuthContext } from '@/lib/session';
@@ -134,18 +135,18 @@ export async function createUser(payload: unknown, actor: AuthContext) {
       return created;
    });
 
-   //  await writeAuditLog({
-   //     actor,
-   //     action: 'CREATE',
-   //     permissionCode: 'users.write',
-   //     entity: 'app_user',
-   //     entityId: user.id,
-   //     payload: {
-   //        email: user.email,
-   //        full_name: user.full_name,
-   //        role_ids: roleIds,
-   //     },
-   //  });
+   await writeAuditLog({
+      actor,
+      action: 'CREATE',
+      permissionCode: 'users.write',
+      entity: 'app_user',
+      entityId: user.id,
+      payload: {
+         email: user.email,
+         full_name: user.full_name,
+         role_ids: roleIds,
+      },
+   });
    return getUser(user.id);
 }
 
@@ -249,30 +250,30 @@ export async function updateUser(
    });
 
    const after = await getUser(id);
-   //  await writeAuditLog({
-   //     actor,
-   //     action: 'UPDATE',
-   //     permissionCode: 'users.write',
-   //     entity: 'app_user',
-   //     entityId: id,
-   //     payload: {
-   //        email: parsed.data.email,
-   //        full_name: parsed.data.full_name,
-   //        role_ids: roleIds,
-   //     },
-   //     changesDiff: createDiff(
-   //        {
-   //           email: before.email,
-   //           full_name: before.full_name,
-   //           role_ids: before.roles.map((r) => r.id),
-   //        },
-   //        {
-   //           email: after.email,
-   //           full_name: after.full_name,
-   //           role_ids: after.roles.map((r) => r.id),
-   //        },
-   //     ),
-   //  });
+   await writeAuditLog({
+      actor,
+      action: 'UPDATE',
+      permissionCode: 'users.write',
+      entity: 'app_user',
+      entityId: id,
+      payload: {
+         email: parsed.data.email,
+         full_name: parsed.data.full_name,
+         role_ids: roleIds,
+      },
+      changesDiff: createDiff(
+         {
+            email: before.email,
+            full_name: before.full_name,
+            role_ids: before.roles.map((r) => r.id),
+         },
+         {
+            email: after.email,
+            full_name: after.full_name,
+            role_ids: after.roles.map((r) => r.id),
+         },
+      ),
+   });
    return after;
 }
 
@@ -316,16 +317,16 @@ export async function deleteUser(id: number, actor: AuthContext) {
          .execute();
    });
 
-   //  await writeAuditLog({
-   //     actor,
-   //     action: 'DELETE',
-   //     permissionCode: 'users.delete',
-   //     entity: 'app_user',
-   //     entityId: id,
-   //     payload: {
-   //        email: user.email,
-   //        full_name: user.full_name,
-   //        roles: user.roles,
-   //     },
-   //  });
+   await writeAuditLog({
+      actor,
+      action: 'DELETE',
+      permissionCode: 'users.delete',
+      entity: 'app_user',
+      entityId: id,
+      payload: {
+         email: user.email,
+         full_name: user.full_name,
+         roles: user.roles,
+      },
+   });
 }

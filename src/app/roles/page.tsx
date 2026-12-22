@@ -190,6 +190,7 @@ export default function RolesPage() {
             title={`Permissions: ${editing?.label ?? ''}`}
             open={Boolean(editing)}
             onClose={() => setEditing(null)}
+            keyboard={false}
             // width={760}
             destroyOnHidden
             footer={
