@@ -3,7 +3,7 @@
 import { Button, Card, Form, Input, Typography, message } from 'antd';
 import { LockOutlined, MailOutlined } from '@ant-design/icons';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 const { Title, Text } = Typography;
 
@@ -13,6 +13,20 @@ const magicLinkPassword = process.env.NEXT_PUBLIC_AUTH_PASSWORD;
 export default function LoginPage() {
    const router = useRouter();
    const [loading, setLoading] = useState(false);
+
+   useEffect(() => {
+      // If the user is already logged in, redirect to the dashboard
+      fetch('/api/auth/me')
+         .then((res) => res.json())
+         .then((data) => {
+            if (data?.data?.user) {
+               router.replace('/dashboard');
+            }
+         })
+         .catch(() => {
+            // Ignore errors, user is not logged in
+         });
+   }, [router]);
 
    async function submit(values: { email: string; password: string }) {
       setLoading(true);
