@@ -1,6 +1,6 @@
 'use client';
 
-import { PropsWithChildren, useEffect, useState } from 'react';
+import { PropsWithChildren, useEffect, useLayoutEffect, useState } from 'react';
 import {
    Layout,
    Menu,
@@ -72,9 +72,10 @@ export default function AppShell({ children }: AppShellProps) {
    );
 
    useEffect(() => {
-      if (!isPublic && !isLoading && (error || !data?.data?.user))
+      if (!isPublic && error) {
          router.replace('/login');
-   }, [data, error, isLoading, isPublic, router]);
+      }
+   }, [error, isPublic, router]);
 
    async function logout() {
       try {

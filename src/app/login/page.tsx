@@ -3,16 +3,22 @@
 import { Button, Card, Form, Input, Typography, message } from 'antd';
 import { LockOutlined, MailOutlined } from '@ant-design/icons';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
+import { swrMutation } from '@/lib/swr-client';
+import useSWRMutation from 'swr/mutation';
 
 const { Title, Text } = Typography;
 
-const magicLinkUsername = process.env.NEXT_PUBLIC_AUTH_USERNAME;
-const magicLinkPassword = process.env.NEXT_PUBLIC_AUTH_PASSWORD;
-
 export default function LoginPage() {
    const router = useRouter();
-   const [loading, setLoading] = useState(false);
+   // Normal login
+   const { trigger: login, isMutating: isLoggingIn } = useSWRMutation(
+      '/api/auth/login',
+      swrMutation,
+   );
+   // Quick login link
+   const { trigger: magicLinkLogin, isMutating: isMagicLinkLoggingIn } =
+      useSWRMutation('/api/auth/magic-login', swrMutation);
 
    useEffect(() => {
       // If the user is already logged in, redirect to the dashboard
@@ -28,40 +34,38 @@ export default function LoginPage() {
          });
    }, [router]);
 
-   async function submit(values: { email: string; password: string }) {
-      setLoading(true);
+   function redirectToDashboard() {
+      router.replace('/dashboard');
+      router.refresh();
+   }
+
+   async function loginWithMagicLink() {
       try {
-         const response = await fetch('/api/auth/login', {
+         await magicLinkLogin({
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(values),
          });
-         const result = await response.json();
-         if (!response.ok)
-            throw new Error(result?.error?.message ?? 'Unable to sign in.');
          message.success('Signed in successfully.');
-         router.replace('/dashboard');
-         router.refresh();
+         redirectToDashboard();
       } catch (error) {
          message.error(
             error instanceof Error ? error.message : 'Unable to sign in.',
          );
-      } finally {
-         setLoading(false);
       }
    }
 
-   async function loginWithMagicLink() {
-      if (!magicLinkUsername || !magicLinkPassword) {
+   async function submit(values: { email: string; password: string }) {
+      try {
+         await login({
+            method: 'POST',
+            body: values,
+         });
+         message.success('Signed in successfully.');
+         redirectToDashboard();
+      } catch (error) {
          message.error(
-            'Magic link credentials are not set in the environment.',
+            error instanceof Error ? error.message : 'Unable to sign in.',
          );
-         return;
       }
-      await submit({
-         email: magicLinkUsername,
-         password: magicLinkPassword,
-      });
    }
 
    return (
@@ -99,7 +103,7 @@ export default function LoginPage() {
                   type="primary"
                   size="large"
                   block
-                  loading={loading}
+                  loading={isLoggingIn}
                >
                   Sign in
                </Button>
@@ -108,7 +112,7 @@ export default function LoginPage() {
                   variant="outlined"
                   block
                   onClick={loginWithMagicLink}
-                  loading={loading}
+                  loading={isMagicLinkLoggingIn}
                   style={{ marginTop: '8px' }}
                >
                   Sign in with Magic Link
