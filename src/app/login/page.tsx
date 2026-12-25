@@ -85,6 +85,7 @@ export default function LoginPage() {
                      prefix={<MailOutlined />}
                      autoComplete="username"
                      size="large"
+                     placeholder="you@example.com"
                   />
                </Form.Item>
                <Form.Item
@@ -96,6 +97,7 @@ export default function LoginPage() {
                      prefix={<LockOutlined />}
                      autoComplete="current-password"
                      size="large"
+                     placeholder="Enter your password"
                   />
                </Form.Item>
                <Button
