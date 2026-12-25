@@ -42,6 +42,11 @@ const MODULES: Module[] = [
       title: 'Audit Logs',
       content: 'View audit logs for all backend actions.',
    },
+   {
+      key: '/change-password',
+      title: 'Change Password',
+      content: 'Update the password for your currently signed-in account.',
+   },
 ];
 
 export default function DashboardPage() {

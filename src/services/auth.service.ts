@@ -106,6 +106,7 @@ export async function changeOwnPassword(
    sessionId: string,
 ) {
    const parsed = changePasswordSchema.safeParse(input);
+   console.log({ parsed });
    if (!parsed.success) throw toValidationError(parsed.error);
 
    const current = await db

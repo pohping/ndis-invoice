@@ -48,16 +48,12 @@ const items = [
    { key: '/users', icon: <span>U</span>, label: 'Users' },
    { key: '/roles', icon: <span>R</span>, label: 'Roles' },
    { key: '/audit-logs', icon: <span>Al</span>, label: 'Audit Logs' },
-   //  {
-   //     key: 'settings',
-   //     icon: <span>S</span>,
-   //     label: 'Settings',
-   //     children: [
-   //        { key: '/users', label: 'Users' },
-   //        { key: '/roles', label: 'Roles' },
-   //        { key: '/permissions', label: 'Permissions' },
-   //     ],
-   //  },
+   {
+      key: 'settings',
+      icon: <span>S</span>,
+      label: 'Settings',
+      children: [{ key: '/change-password', label: 'Change Password' }],
+   },
 ];
 
 export default function AppShell({ children }: AppShellProps) {

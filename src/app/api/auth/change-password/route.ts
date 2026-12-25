@@ -9,6 +9,7 @@ import {
 import * as userService from '@/services/user.service';
 import { UnauthorizedError } from '@/lib/errors';
 import { changeOwnPassword } from '@/services/auth.service';
+import { writeAuditLog } from '@/lib/audit';
 
 export const POST = withApiErrorHandling(async (request: NextRequest) => {
    const actor = await getAuthContext();
@@ -18,13 +19,13 @@ export const POST = withApiErrorHandling(async (request: NextRequest) => {
       actor.user_id,
       actor.session_id,
    );
-   //TODO: writeAuditLog
-   //  await writeAuditLog({
-   //     actor,
-   //     action: 'PASSWORD_CHANGE',
-   //     entity: 'auth_password',
-   //     entityId: actor.user_id,
-   //  });
+
+   await writeAuditLog({
+      actor,
+      action: 'PASSWORD_CHANGE',
+      entity: 'auth_password',
+      entityId: actor.user_id,
+   });
    const response = apiSuccess({
       message: 'Password updated. Please sign in again.',
    });

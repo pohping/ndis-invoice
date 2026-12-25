@@ -14,7 +14,7 @@ export const changePasswordSchema = z
       current_password: z.string().min(1, 'Current password is required.'),
       new_password: z
          .string()
-         .min(12, 'New password must be at least 12 characters.'),
+         .min(8, 'New password must be at least 8 characters.'),
    })
    .refine((value) => value.current_password !== value.new_password, {
       message: 'New password must be different from the current password.',
